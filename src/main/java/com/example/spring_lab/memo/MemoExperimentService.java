@@ -1,0 +1,89 @@
+package com.example.spring_lab.memo;
+
+import org.springframework.stereotype.Service;
+
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class MemoExperimentService {
+
+    private final MemoRepository memoRepository;
+    private final CategoryRepository categoryRepository;
+
+    public MemoExperimentService(MemoRepository memoRepository, CategoryRepository categoryRepository) {
+        this.memoRepository = memoRepository;
+        this.categoryRepository = categoryRepository;
+    }
+
+    // Test 1: 1차 캐시 + 동일성 보장
+    @Transactional(readOnly = true)
+    public String firstLevelCache(Long id) {
+        System.out.println("1st called");
+        Memo a = memoRepository.findById(id).orElseThrow();
+        System.out.println("2nd called");
+        Memo b = memoRepository.findById(id).orElseThrow();
+
+        return "a == b : " + (a == b);
+    }
+
+    // Test 2: 변경 감지
+    @Transactional
+    public void dirtyChecking(Long id, String content) {
+        Memo memo = memoRepository.findById(id).orElseThrow(() -> new MemoNotFoundException(id));
+        System.out.println(" ==== 값 변경 (save 호출 안 함) ====");
+        memo.changeContent(content);
+        System.out.println(" ==== 메서드 끝 ====");
+    }
+
+    // Test 3: 쓰기 지연
+    @Transactional
+    public void writeBehind(){
+        System.out.println(" ==== save 1 ====");
+        memoRepository.save(new Memo("Write-behind-1"));
+        System.out.println(" ==== save 2 ====");
+        memoRepository.save(new Memo("Write-behind-2"));
+        System.out.println(" ==== 메서드 끝 ====");
+    }
+
+    // Test 4: 트랜잭션 없이 변경
+    public void noTransaction(Long id, String content) {
+        Memo memo = memoRepository.findById(id).orElseThrow();
+        memo.changeContent(content);
+        System.out.println(" ==== 메서드 끝(트랜잭션 없음) ====");
+    }
+
+    // Test 5: 읽기 전용 트랜잭션에서 변경
+    @Transactional(readOnly = true)
+    public void readOnlyChange(Long id, String content) {
+        Memo memo = memoRepository.findById(id).orElseThrow();
+        memo.changeContent(content);
+        System.out.println(" ==== 메서드 끝(읽기 전용 트랜잭션) ====");
+    }
+
+    @Transactional
+    public void copyMemo(Long id) {
+        memoRepository.save(new Memo("Copy Memo !"));
+        try { 
+            Memo memo = memoRepository.findById(id).orElseThrow(() -> new MemoNotFoundException(id));
+        }
+        catch (MemoNotFoundException e) {
+            System.out.println(e.getMessage() + " => 로그만 찍고 끝 -> 저장이 됐을 껄? 제대로 메서드가 끝났으니");
+        }
+    }
+
+    @Transactional
+    public String relation(){
+        Category category = new Category("Study");
+        categoryRepository.save(category);
+        Memo memo = memoRepository.save(new Memo("JPA 연관 관계", category));
+        return memo.getCategory().getName();
+    }
+
+    @Transactional(readOnly = true)
+    public String lazyLoading(Long memoId){
+        System.out.println(" ==== 메모 조회 ====");
+        Memo memo = memoRepository.findById(memoId).orElseThrow();
+        System.out.println(" ==== 카테고리 이름 사용 ====");
+        return memo.getCategory().getName();
+    }
+}
