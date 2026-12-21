@@ -1,5 +1,6 @@
 package com.example.spring_lab.memo;
 
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -85,5 +86,24 @@ public class MemoExperimentService {
         Memo memo = memoRepository.findById(memoId).orElseThrow();
         System.out.println(" ==== 카테고리 이름 사용 ====");
         return memo.getCategory().getName();
+    }
+
+    @Transactional(readOnly = true)
+    public String proxyCheck(Long memoId){
+        Memo memo = memoRepository.findById(memoId).orElseThrow();
+        Category category = memo.getCategory();
+
+        System.out.println(" ==== 클래스: " + category.getClass().getSimpleName() + " ====");
+        System.out.println(" ==== 초기화 여부: " + Hibernate.isInitialized(category) + " ====");
+
+        System.out.println(" ==== getId() 호출 ====");
+        Long id = category.getId();
+        System.out.println(" ==== 초기화 여부: " + Hibernate.isInitialized(category) + " ====");
+
+        System.out.println(" ==== getName() 호출 ====");
+        String name = category.getName();
+        System.out.println(" ==== 초기화 여부: " + Hibernate.isInitialized(category) + " ====");
+        
+        return name;
     }
 }

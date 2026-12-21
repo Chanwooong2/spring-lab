@@ -55,4 +55,10 @@ public class MemoExperimentController {
     public void lazyLoading(@PathVariable("id") Long id) {
         service.lazyLoading(id);
     }
+
+    @GetMapping("/proxy/{id}")
+    public String proxyCheck(@PathVariable("id") Long id) {
+        return service.proxyCheck(id);
+    }
+    
 }

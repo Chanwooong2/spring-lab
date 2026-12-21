@@ -41,4 +41,8 @@ public class Memo {
     public Category getCategory() {
         return category;
     }
+
+    public void changeCategory(Category category) {
+        this.category = category;
+    }
 }
