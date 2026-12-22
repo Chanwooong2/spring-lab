@@ -5,6 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.example.spring_lab.exception.MemoNotFoundException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     

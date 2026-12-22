@@ -9,3 +9,12 @@ Content-Type: application/json
 
 ### 메모 목록
 GET http://localhost:8080/memos
+
+
+### 메모 수정
+POST http://localhost:8080/experiments/dirty/502?content="OMGGG"
+Content-Type: application/json
+
+{
+  "content": "OMGGGG"
+}

@@ -61,4 +61,17 @@ public class MemoExperimentController {
         return service.proxyCheck(id);
     }
     
+
+    @GetMapping("/cascadeSaveMemo")
+    public Long cascadeSaveMemo() {
+        return service.cascadeSave();
+    }
+    @GetMapping("/removeFirstComment/{id}")
+    public void removeFirstComment(@PathVariable("id") Long id) {
+        service.removeFirstComment(id);
+    }
+    @GetMapping("/deleteMemo/{id}")
+    public void deleteMemo(@PathVariable("id") Long id) {
+        service.deleteMemo(id);
+    }
 }

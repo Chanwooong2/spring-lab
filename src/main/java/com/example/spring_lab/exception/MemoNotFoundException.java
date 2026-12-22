@@ -1,4 +1,4 @@
-package com.example.spring_lab.memo;
+package com.example.spring_lab.exception;
 
 public class MemoNotFoundException extends RuntimeException {
     public MemoNotFoundException(Long id) {

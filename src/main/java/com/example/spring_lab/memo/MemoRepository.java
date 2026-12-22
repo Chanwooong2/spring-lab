@@ -2,7 +2,13 @@ package com.example.spring_lab.memo;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import com.example.spring_lab.memo.dto.report.CategoryMemoCount;
+import com.example.spring_lab.memo.dto.report.DailyMemoCount;
 
 public interface MemoRepository extends JpaRepository<Memo, Long> {
     List<Memo> findByCategoryId(Long categoryId);
@@ -16,4 +22,24 @@ public interface MemoRepository extends JpaRepository<Memo, Long> {
     long countByCategoryId(Long categoryId);
 
     boolean existsByContent(String content);
+
+    Page<Memo> findByCategoryId(Long categoryId, Pageable pageable);
+
+    @Query("""
+            select new com.example.spring_lab.memo.dto.report.CategoryMemoCount(c.name, count(m))
+            from Memo m join m.category c
+            group by c.name
+            order by count(m) desc
+            """)
+            //join 의 on 절은 jpa가 알아서 생성해준다고 함
+    List<CategoryMemoCount> countByCategory();
+
+    @Query(value = """
+            select cast(created_at as date) as day, count(*) as cnt
+            from memo
+            where created_at is not null
+            group by 1
+            order by 1
+            """, nativeQuery = true)
+    List<DailyMemoCount> countByDay();
 }

@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.spring_lab.exception.MemoNotFoundException;
+import com.example.spring_lab.memo.comment.Comment;
+
 @Service
 public class MemoExperimentService {
 
@@ -105,5 +108,29 @@ public class MemoExperimentService {
         System.out.println(" ==== 초기화 여부: " + Hibernate.isInitialized(category) + " ====");
         
         return name;
+    }
+
+    // 테스트 1: 부모만 저장
+    @Transactional
+    public Long cascadeSave(){
+        Memo memo = new Memo("댓글 테스트");
+        memo.addComment(new Comment("댓글 1"));
+        memo.addComment(new Comment("댓글 2"));
+        memoRepository.save(memo);
+        return memo.getId();
+    }
+
+    // 테스트 2: 컬렉션에서 하나 빼기
+    @Transactional
+    public void removeFirstComment(Long memoId) {
+        Memo memo = memoRepository.findById(memoId).orElseThrow();
+        memo.removeComment(memo.getComments().get(0));
+    }
+
+    // 테스트 3: 부모 삭제
+    @Transactional
+    public void deleteMemo(Long memoId){
+        Memo memo = memoRepository.findById(memoId).orElseThrow();
+        memoRepository.delete(memo);
     }
 }

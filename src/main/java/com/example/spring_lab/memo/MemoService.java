@@ -2,11 +2,15 @@ package com.example.spring_lab.memo;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.spring_lab.memo.dto.MemoRequest;
 import com.example.spring_lab.memo.dto.MemoResponse;
+import com.example.spring_lab.memo.dto.report.CategoryMemoCount;
+import com.example.spring_lab.memo.dto.report.DailyMemoCount;
 
 
 @Service
@@ -97,5 +101,20 @@ public class MemoService {
                 .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + request.categoryId()));
         Memo memo = new Memo(request.content(), category);
         return MemoResponse.from(memoRepository.save(memo));
+    }
+
+    @Transactional
+    public Page<MemoResponse> findPage(Long categoryId, Pageable pageable){
+        return memoRepository.findByCategoryId(categoryId, pageable).map(MemoResponse::from);
+    }
+
+    @Transactional
+    public List<CategoryMemoCount> countByCategory(){
+        return memoRepository.countByCategory();
+    }
+
+    @Transactional
+    public List<DailyMemoCount> countByDay(){
+        return memoRepository.countByDay();
     }
 }
