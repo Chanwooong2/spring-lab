@@ -1,5 +1,7 @@
 package com.example.spring_lab.memo;
 
+import java.util.List;
+
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 
@@ -132,5 +134,38 @@ public class MemoExperimentService {
     public void deleteMemo(Long memoId){
         Memo memo = memoRepository.findById(memoId).orElseThrow();
         memoRepository.delete(memo);
+    }
+
+    // N+1 테스트
+    @Transactional
+    public void seedForNPlusOne(){
+        for(int i = 1; i <= 10; i++){
+            Category category = categoryRepository.save(new Category("카테고리" + i));
+            for(int j = 1; j <= 3; j++){
+                Memo memo = new Memo("메모" + i + "-" + j);
+                memo.changeCategory(category);
+                memoRepository.save(memo);
+            }
+        }
+    }
+
+    // N+1 테스트
+    @Transactional
+    public void addReplyForBatchSize(){
+        List<Memo> memos = memoRepository.findAll();
+        // memos.forEach(memo -> {
+        //     for(int j = 1; j <= 3; j++){
+        //         Comment comment = new Comment("댓글" + i + "-" + j);
+        //         memo.addComment(comment);
+        //         // memoRepository.save(memo);
+        //     }
+        // });
+        for(Memo memo : memos){
+            for(int i = 1; i <= 3; i++){
+                Comment comment = new Comment("메모id:" + memo.getId() + " 댓글" + i);
+                memo.addComment(comment);
+                // memoRepository.save(memo);
+            }
+        };
     }
 }

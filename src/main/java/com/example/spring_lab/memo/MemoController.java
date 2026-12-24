@@ -13,9 +13,6 @@ import com.example.spring_lab.memo.dto.MemoResponse;
 import com.example.spring_lab.memo.dto.report.CategoryMemoCount;
 import com.example.spring_lab.memo.dto.report.DailyMemoCount;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 
 
@@ -39,6 +36,26 @@ public class MemoController {
     @GetMapping("/memos")
     public List<MemoResponse> getMemos() {
         return memoService.findAll();
+    }
+    @GetMapping("/memos/fetch-join")
+    public List<MemoResponse> getMemosFetchJoin() {
+        return memoService.findAllWithCategory();
+    }
+    @GetMapping("/memos/entity-graph")
+    public List<MemoResponse> getMemosEntityGraph() {
+        return memoService.findAllWithCategoryGraph();
+    }
+    @GetMapping("/find-page-with-comment")
+    public Page<MemoResponse> findPageWithComments(
+        @PageableDefault(size = 3, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        return memoService.findPageWithComments(pageable);
+    }
+    @GetMapping("/find-page-with-category")
+    public Page<MemoResponse> findPageWithCategory(
+        @PageableDefault(size = 3, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        return memoService.findPageWithCategory(pageable);
     }
 
     // @GetMapping("/owner-mistake")

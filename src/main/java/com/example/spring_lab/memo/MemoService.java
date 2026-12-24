@@ -29,6 +29,28 @@ public class MemoService {
                 .map(MemoResponse::from)
                 .toList();
     }
+    @Transactional(readOnly = true)
+    public List<MemoResponse> findAllWithCategory() {
+        return memoRepository.findAllWithCategory().stream()
+                .map(MemoResponse::from)
+                .toList();
+    }
+    @Transactional(readOnly = true)
+    public List<MemoResponse> findAllWithCategoryGraph() {
+        return memoRepository.findAllWithCategoryGraph().stream()
+                .map(MemoResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public Page<MemoResponse> findPageWithComments(Pageable pageable){
+        return memoRepository.findPageWithComments(pageable).map(MemoResponse::from);
+    }
+    @Transactional
+    public Page<MemoResponse> findPageWithCategory(Pageable pageable){
+        return memoRepository.findPageWithCategory(pageable).map(MemoResponse::from);
+    }
+
 
     @Transactional(readOnly = true)
     public List<MemoResponse> findMemosByCategory(Long categoryId) {

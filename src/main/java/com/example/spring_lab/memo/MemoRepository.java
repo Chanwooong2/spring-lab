@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -42,4 +43,20 @@ public interface MemoRepository extends JpaRepository<Memo, Long> {
             order by 1
             """, nativeQuery = true)
     List<DailyMemoCount> countByDay();
+
+    @Query("select m from Memo m join fetch m.category")
+    List<Memo> findAllWithCategory();
+
+    @EntityGraph(attributePaths = "category")
+    @Query("select m from Memo m")
+    List<Memo> findAllWithCategoryGraph();
+
+    @Query(value = "select m from Memo m join fetch m.comments",
+    countQuery = "select count(m) from Memo m")
+    Page<Memo> findPageWithComments(Pageable pageable);
+
+    @Query(value = "select m from Memo m left join fetch m.category",
+    countQuery = "select count(m) from Memo m")
+    Page<Memo> findPageWithCategory(Pageable pageable);
+
 }

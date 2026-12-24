@@ -74,4 +74,15 @@ public class MemoExperimentController {
     public void deleteMemo(@PathVariable("id") Long id) {
         service.deleteMemo(id);
     }
+
+    @GetMapping("/make-test-data")
+    public void makeTestData() {
+        service.seedForNPlusOne();
+    }
+
+    @GetMapping("/make-test-data-reply")
+    public void makeTestDataReply() {
+        service.addReplyForBatchSize();
+    }
+    
 }
