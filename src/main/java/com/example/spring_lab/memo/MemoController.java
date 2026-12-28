@@ -10,8 +10,12 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.spring_lab.memo.dto.MemoRequest;
 import com.example.spring_lab.memo.dto.MemoResponse;
+import com.example.spring_lab.memo.dto.MemoUpdateRequest;
 import com.example.spring_lab.memo.dto.report.CategoryMemoCount;
+import com.example.spring_lab.memo.dto.report.CategoryStats;
 import com.example.spring_lab.memo.dto.report.DailyMemoCount;
+import com.example.spring_lab.report.CategoryStatsService;
+
 
 
 
@@ -20,12 +24,14 @@ import com.example.spring_lab.memo.dto.report.DailyMemoCount;
 public class MemoController {
     // private final MemoRepository memoRepository;
     private final MemoService memoService;
+    private final CategoryStatsService categoryStatsService;
 
     // public MemoController(MemoRepository memoRepository) {
     //     this.memoRepository = memoRepository;
     // }
-    public MemoController(MemoService memoService) {
+    public MemoController(MemoService memoService, CategoryStatsService categoryStatsService) {
         this.memoService = memoService;
+        this.categoryStatsService = categoryStatsService;
     }
 
     @PostMapping("/memos")
@@ -92,13 +98,25 @@ public class MemoController {
     }
 
     @GetMapping("/countByCategory")
-    public List<CategoryMemoCount> countByCategory() {
-        return memoService.countByCategory();
+    public CategoryStats countByCategory() throws InterruptedException {
+        // return memoService.countByCategory();
+        return categoryStatsService.get();
     }
 
     @GetMapping("countByDay")
     public List<DailyMemoCount> countByDay() {
         return memoService.countByDay();
-    }    
+    }
+
+    @GetMapping("/memos/{id}")
+    public MemoResponse getMemo(@PathVariable("id") Long id) {
+        return memoService.findById(id);
+    }
+
+    @PatchMapping("/memos/{id}")
+    public void updateMemo(@PathVariable("id") Long id, @RequestBody MemoUpdateRequest request){
+        memoService.updateMemo(id, request);
+    }
+    
     
 }

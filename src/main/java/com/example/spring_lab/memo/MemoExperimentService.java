@@ -43,7 +43,7 @@ public class MemoExperimentService {
 
     // Test 3: 쓰기 지연
     @Transactional
-    public void writeBehind(){
+    public void writeBehind() {
         System.out.println(" ==== save 1 ====");
         memoRepository.save(new Memo("Write-behind-1"));
         System.out.println(" ==== save 2 ====");
@@ -69,16 +69,15 @@ public class MemoExperimentService {
     @Transactional
     public void copyMemo(Long id) {
         memoRepository.save(new Memo("Copy Memo !"));
-        try { 
+        try {
             Memo memo = memoRepository.findById(id).orElseThrow(() -> new MemoNotFoundException(id));
-        }
-        catch (MemoNotFoundException e) {
+        } catch (MemoNotFoundException e) {
             System.out.println(e.getMessage() + " => 로그만 찍고 끝 -> 저장이 됐을 껄? 제대로 메서드가 끝났으니");
         }
     }
 
     @Transactional
-    public String relation(){
+    public String relation() {
         Category category = new Category("Study");
         categoryRepository.save(category);
         Memo memo = memoRepository.save(new Memo("JPA 연관 관계", category));
@@ -86,7 +85,7 @@ public class MemoExperimentService {
     }
 
     @Transactional(readOnly = true)
-    public String lazyLoading(Long memoId){
+    public String lazyLoading(Long memoId) {
         System.out.println(" ==== 메모 조회 ====");
         Memo memo = memoRepository.findById(memoId).orElseThrow();
         System.out.println(" ==== 카테고리 이름 사용 ====");
@@ -94,7 +93,7 @@ public class MemoExperimentService {
     }
 
     @Transactional(readOnly = true)
-    public String proxyCheck(Long memoId){
+    public String proxyCheck(Long memoId) {
         Memo memo = memoRepository.findById(memoId).orElseThrow();
         Category category = memo.getCategory();
 
@@ -108,13 +107,13 @@ public class MemoExperimentService {
         System.out.println(" ==== getName() 호출 ====");
         String name = category.getName();
         System.out.println(" ==== 초기화 여부: " + Hibernate.isInitialized(category) + " ====");
-        
+
         return name;
     }
 
     // 테스트 1: 부모만 저장
     @Transactional
-    public Long cascadeSave(){
+    public Long cascadeSave() {
         Memo memo = new Memo("댓글 테스트");
         memo.addComment(new Comment("댓글 1"));
         memo.addComment(new Comment("댓글 2"));
@@ -131,17 +130,17 @@ public class MemoExperimentService {
 
     // 테스트 3: 부모 삭제
     @Transactional
-    public void deleteMemo(Long memoId){
+    public void deleteMemo(Long memoId) {
         Memo memo = memoRepository.findById(memoId).orElseThrow();
         memoRepository.delete(memo);
     }
 
     // N+1 테스트
     @Transactional
-    public void seedForNPlusOne(){
-        for(int i = 1; i <= 10; i++){
+    public void seedForNPlusOne() {
+        for (int i = 1; i <= 10; i++) {
             Category category = categoryRepository.save(new Category("카테고리" + i));
-            for(int j = 1; j <= 3; j++){
+            for (int j = 1; j <= 3; j++) {
                 Memo memo = new Memo("메모" + i + "-" + j);
                 memo.changeCategory(category);
                 memoRepository.save(memo);
@@ -151,21 +150,32 @@ public class MemoExperimentService {
 
     // N+1 테스트
     @Transactional
-    public void addReplyForBatchSize(){
+    public void addReplyForBatchSize() {
         List<Memo> memos = memoRepository.findAll();
         // memos.forEach(memo -> {
-        //     for(int j = 1; j <= 3; j++){
-        //         Comment comment = new Comment("댓글" + i + "-" + j);
-        //         memo.addComment(comment);
-        //         // memoRepository.save(memo);
-        //     }
+        // for(int j = 1; j <= 3; j++){
+        // Comment comment = new Comment("댓글" + i + "-" + j);
+        // memo.addComment(comment);
+        // // memoRepository.save(memo);
+        // }
         // });
-        for(Memo memo : memos){
-            for(int i = 1; i <= 3; i++){
+        for (Memo memo : memos) {
+            for (int i = 1; i <= 3; i++) {
                 Comment comment = new Comment("메모id:" + memo.getId() + " 댓글" + i);
                 memo.addComment(comment);
                 // memoRepository.save(memo);
             }
-        };
+        }
+        ;
+    }
+
+    // 캐시 응답 시간 측정 TEST
+    @Transactional
+    public void addMemo(){
+        for(int i = 0; i < 1000000; i++){
+            Memo memo = new Memo("테스트메모" + i);
+            memo.changeCategory(categoryRepository.getById(1L));
+            memoRepository.save(memo);
+        }
     }
 }

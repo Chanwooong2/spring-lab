@@ -24,13 +24,17 @@ GET http://localhost:8080/find-page-with-category
 
 
 ### 메모 수정
-POST http://localhost:8080/experiments/dirty/502?content="OMGGG"
+POST http://localhost:8080/experiments/dirty/3?content="OMGGG"
+
+
+### 메모 수정 new 
+PATCH http://localhost:8080/memos/2?content="new update method"
 Content-Type: application/json
 
 {
-  "content": "OMGGGG"
+  "content": "new update method",
+  "categoryId": 1
 }
-
 
 ### 테스트 데이터 생성
 GET http://localhost:8080/experiments/make-test-data

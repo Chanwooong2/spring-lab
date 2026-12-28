@@ -10,10 +10,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
-        generate_statistics: true
+        generate_statistics: false
         default_batch_fetch_size: 100
     open-in-view: false

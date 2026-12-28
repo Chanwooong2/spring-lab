@@ -84,5 +84,11 @@ public class MemoExperimentController {
     public void makeTestDataReply() {
         service.addReplyForBatchSize();
     }
+
+    @GetMapping("/addMillionMemos")
+    public void addMillionMemos() {
+        service.addMemo();
+    }
+    
     
 }
